@@ -1,0 +1,30 @@
+[project]
+name = "graph-weather-pred"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Akshaj", email = "akshajverma7@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "polars>=2.2.0",
+    "pytorch-ignite>=0.5.5",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "seaborn>=0.13.2",
+    "torch>=2.15.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.6,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "marimo>=0.26.1",
+    "ruff>=0.17.7",
+    "ty>=1.4.0",
+]
