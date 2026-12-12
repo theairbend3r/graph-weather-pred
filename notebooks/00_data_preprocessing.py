@@ -71,6 +71,38 @@ def _(mo):
     - **`DD`**: 360 = north, 90 = east, 180 = south, 270 = west, 0 = calm, 990 = variable.
     - **`VV`**: 0 = < 100 m, 1 = 100–200 m, 2 = 200–300 m, …, 49 = 4900–5000 m, 50 = 5–6 km, 56 = 6–7 km, 57 = 7–8 km, …, 79 = 29–30 km, 80 = 30–35 km, 81 = 35–40 km, …, 89 = > 70 km.
     - **`IX`**: 1 = manned, recorded (visual code); 2, 3 = manned, omitted (no significant weather / no data); 4 = automatic, recorded (visual code); 5, 6 = automatic, omitted (no significant weather / no data); 7 = automatic,
+
+
+
+    <hr>
+
+    ```
+    YYYYMMDD  = datum (YYYY=jaar,MM=maand,DD=dag) / date (YYYY=year,MM=month,DD=day)
+    HH        = tijd (HH=uur, UT.12 UT=13 MET, 14 MEZT. Uurvak 05 loopt van 04.00 UT tot 5.00 UT / time (HH uur/hour, UT. 12 UT=13 MET, 14 MEZT. Hourly division 05 runs from 04.00 UT to 5.00 UT
+    DD        = Windrichting (in graden) gemiddeld over de laatste 10 minuten van het afgelopen uur (360=noord, 90=oost, 180=zuid, 270=west, 0=windstil, 990=veranderlijk) / Mean wind direction (in degrees) for the 10-minute period preceding the observation time stamp (360=north, 90=east, 180=south, 270=west, 0=calm, 990=variable)
+    FH        = Windsnelheid (in 0.1 m/s) gemiddeld over het afgelopen uur / Mean wind speed (in 0.1 m/s) for the hour preceding the observation time stamp
+    FF        = Windsnelheid (in 0.1 m/s) gemiddeld over de laatste 10 minuten van het afgelopen uur / Mean wind speed (in 0.1 m/s) for the 10-minute period preceding the observation time stamp
+    FX        = Hoogste windstoot (3 seconde gemiddelde windsnelheid; in 0.1 m/s) gemeten in het afgelopen uur / Maximum wind gust (3 second mean wind speed; in 0.1 m/s) in the preceding hour
+    T         = Temperatuur (in 0.1 graden Celsius) op 1.50 m hoogte tijdens de waarneming / Temperature (in 0.1 degrees Celsius) at 1.50 m at the time of observation
+    T10N      = Minimumtemperatuur (in 0.1 graden Celsius) op 10 cm hoogte in de afgelopen 6 uur / Minimum temperature (in 0.1 degrees Celsius) at 0.1 m inthe preceding 6-hour period
+    TD        = Dauwpuntstemperatuur (in 0.1 graden Celsius) op 1.50 m hoogte tijdens de waarneming / Dew point temperature (in 0.1 degrees Celsius) at 1.50 m at the time of observation
+    SQ        = Duur van de zonneschijn (in 0.1 uren) per uurvak, berekend uit globale straling  (-1 for <0.05 uur) / Sunshine duration (in 0.1 hour) during the hourly division, calculated from global radiation (-1 for <0.05 hour)
+    Q         = Globale straling (in J/cm2) per uurvak / Global radiation (in J/cm2) during the hourly division
+    DR        = Duur van de neerslag (in 0.1 uur) per uurvak / Precipitation duration (in 0.1 hour) during the hourly division
+    RH        = Uursom van de neerslag (in 0.1 mm) (-1 voor <0.05 mm) / Hourly precipitation amount (in 0.1 mm) (-1 for <0.05 mm)
+    P         = Luchtdruk (in 0.1 hPa) herleid naar zeeniveau, tijdens de waarneming / Air pressure (in 0.1 hPa) reduced to mean sea level, at the time of observation
+    VV        = Horizontaal zicht tijdens de waarneming (0=minder dan 100m, 1=100-200m, 2=200-300m,..., 49=4900-5000m, 50=5-6km, 56=6-7km, 57=7-8km, ..., 79=29-30km, 80=30-35km, 81=35-40km,..., 89=meer dan 70km) / Horizontal visibility at the time of observation (0=less than 100m, 1=100-200m, 2=200-300m,..., 49=4900-5000m, 50=5-6km, 56=6-7km, 57=7-8km, ..., 79=29-30km, 80=30-35km, 81=35-40km,..., 89=more than 70km)
+    N         = Bewolking (bedekkingsgraad van de bovenlucht in achtsten), tijdens de waarneming (9=bovenlucht onzichtbaar) / Cloud cover (in octants), at the time of observation (9=sky invisible)
+    U         = Relatieve vochtigheid (in procenten) op 1.50 m hoogte tijdens de waarneming / Relative atmospheric humidity (in percents) at 1.50 m at the time of observation
+    WW        = Weercode (00-99), visueel(WW) of automatisch(WaWa) waargenomen, voor het actuele weer of het weer in het afgelopen uur. Zie https://cdn.knmi.nl/knmi/pdf/bibliotheek/scholierenpdf/weercodes_Nederland.pdf / Present weather code (00-99), description for the hourly division.
+    IX        = Weercode indicator voor de wijze van waarnemen op een bemand of automatisch station (1=bemand gebruikmakend van code uit visuele waarnemingen, 2,3=bemand en weggelaten (geen belangrijk weersverschijnsel, geen gegevens), 4=automatisch en opgenomen (gebruikmakend van code uit visuele waarnemingen), 5,6=automatisch en weggelaten (geen belangrijk weersverschijnsel, geen gegevens), 7=automatisch gebruikmakend van code uit automatische waarnemingen) / Indicator present weather code (1=manned and recorded (using code from visual observations), 2,3=manned and omitted (no significant weather phenomenon to report, not available), 4=automatically recorded (using code from visual observations), 5,6=automatically omitted (no significant weather phenomenon to report, not available), 7=automatically set (using code from automated observations)
+    M         = Mist 0=niet voorgekomen, 1=wel voorgekomen in het voorgaande uur en/of tijdens de waarneming / Fog 0=no occurrence, 1=occurred during the preceding hour and/or at the time of observation
+    R         = Regen 0=niet voorgekomen, 1=wel voorgekomen in het voorgaande uur en/of tijdens de waarneming / Rainfall 0=no occurrence, 1=occurred duringthe preceding hour and/or at the time of observation
+    S         = Sneeuw 0=niet voorgekomen, 1=wel voorgekomen in het voorgaande uur en/of tijdens de waarneming / Snow 0=no occurrence, 1=occurred during the preceding hour and/or at the time of observation
+    O         = Onweer 0=niet voorgekomen, 1=wel voorgekomen in het voorgaande uur en/of tijdens de waarneming / Thunder  0=no occurrence, 1=occurred during the preceding hour and/or at the time of observation
+    Y         = IJsvorming 0=niet voorgekomen, 1=wel voorgekomen in het voorgaande uur en/of tijdens de waarneming / Ice formation 0=no occurrence, 1=occurred during the preceding hour and/or at the time of observation
+
+    ```
     """)
 
 
@@ -139,7 +171,7 @@ def _(pl):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Weather data
+    ### Weather data
     """)
 
 
@@ -176,7 +208,7 @@ def _(Path, io, pl, zipfile):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Create a datetime column
+    ### Create a datetime column
     """)
 
 
@@ -248,24 +280,36 @@ def _(df):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Missing hours per station
+    ## Exploration
+    """)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Missing hours per station
 
     How many hours (entire rows) are missing per station over the whole duration?
     """)
 
 
 @app.cell
-def _(datetime, df, pl, timezone):
+def _(datetime, timezone):
     dt_start = datetime(2001, 1, 1, 1, tzinfo=timezone.utc)
-    dt_end = datetime(2026, 12, 1, 0, tzinfo=timezone.utc)
+    dt_end = datetime(2026, 11, 1, 0, tzinfo=timezone.utc)
+    return dt_end, dt_start
 
+
+@app.cell
+def _(df, dt_end, dt_start, pl):
     expected_datetimes = df.select(
         pl.datetime_range(dt_start, dt_end, "1h").alias("datetime")
     )
-    _stations_unique = df.select("station_id").unique().sort("station_id")
+
+    stations_unique = df.select("station_id").unique().sort("station_id")
 
     missing_hours_per_station = (
-        _stations_unique.join(expected_datetimes, how="cross")
+        stations_unique.join(expected_datetimes, how="cross")
         .join(
             df.select("station_id", "datetime"),
             on=["station_id", "datetime"],
@@ -275,7 +319,7 @@ def _(datetime, df, pl, timezone):
     )
 
     missing_hours_summary = (
-        _stations_unique.join(
+        stations_unique.join(
             missing_hours_per_station.group_by("station_id").agg(
                 missing_hours=pl.len()
             ),
@@ -292,21 +336,17 @@ def _(datetime, df, pl, timezone):
     )
 
     missing_hours_summary
-    return dt_end, dt_start, missing_hours_summary
+    return (missing_hours_summary,)
 
 
 @app.cell
 def _(missing_hours_summary, pl):
-    excluded_stations = {
-        "missing_hours": (
-            missing_hours_summary.filter(pl.col("pct_missing") > 0)
-            .select("station_id")
-            .to_series()
-            .to_list()
-        )
-    }
+    stations_with_missing_hours = missing_hours_summary.filter(
+        pl.col("pct_missing") > 0
+    )["station_id"].to_list()
 
-    excluded_stations
+    stations_with_missing_hours
+    return (stations_with_missing_hours,)
 
 
 @app.cell(hide_code=True)
@@ -345,20 +385,13 @@ def _(df, dt_end, dt_start, pl):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Station meta
-    """)
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ### Excluded stations (based on missing hours)
+    ### All stations on a map
     """)
 
 
 @app.cell
 def _(cpy, plt):
-    def plot_basemap_nl(ax=None, figsize=(15, 15)):
+    def plot_basemap_nl(figsize, ax=None):
 
         nl_extent = [3.2, 7.3, 50.7, 53.7]
         if ax is None:
@@ -389,13 +422,14 @@ def _(pl, plot_basemap_nl, sns):
         title: str,
         hue: str | None = None,
         palette: dict[str, str] | None = None,
+        figsize: tuple[int, int] = (15, 15),
     ):
         required = {"station_id", "lat", "lon"} | ({hue} if hue else set())
         missing = required - set(df.columns)
 
         assert not missing, f"df is missing columns: {sorted(missing)}"
 
-        fig, ax = plot_basemap_nl(ax=None, figsize=(15, 15))
+        fig, ax = plot_basemap_nl(figsize=figsize, ax=None)
 
         sns.scatterplot(
             data=df.to_pandas(),
@@ -485,12 +519,19 @@ def _(feature_nonnull_pct, plt, sns, stations_meta):
 @app.cell(hide_code=True, expand_output=True)
 def _(mo):
     mo.md(r"""
-    ### Features and stations for ML
+    ## Prepare data for machine learning
+    """)
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Select a subset of measurement-fields and stations
     """)
 
 
 @app.cell
-def _():
+def _(stations_with_missing_hours):
     features_ml = [
         "wind_dir_deg",
         "wind_speed_hourly_ms",
@@ -535,6 +576,9 @@ def _():
         290,
         251,
         330,
+    ]
+    station_ids_ml = [
+        s for s in station_ids_ml if s not in stations_with_missing_hours
     ]
     return features_ml, station_ids_ml
 
@@ -605,9 +649,48 @@ def _(pl, plot_stations_on_map_nl, station_ids_ml, stations_meta):
     )
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Create ML df
+    """)
+
+
 @app.cell
-def _():
-    return
+def _(df, dt_end, dt_start, features_ml, pl, station_ids_ml):
+    df_ml = (
+        df.filter(pl.col("station_id").is_in(station_ids_ml))
+        .select(["station_id", "datetime"] + [c for c in features_ml])
+        .filter(pl.col("datetime").is_between(dt_start, dt_end))
+        .sort("station_id", "datetime")
+        .with_columns(pl.col(features_ml).forward_fill().over("station_id"))
+        .with_columns(
+            # convert raw values units to physical units
+            # 0.1 units -> whole units
+            pl.col(
+                "temp_c",
+                "dewpoint_c",  # 0.1 °C -> °C
+                "wind_speed_hourly_ms",
+                "wind_speed_10min_ms",
+                "wind_gust_max_ms",  # 0.1 m/s -> m/s
+                "precip_duration_h",  # 0.1 h -> h
+            )
+            / 10,
+            # -1 = trace (< 0.05) -> 0, otherwise 0.1 units -> whole units
+            pl.col("precip_mm_h", "sunshine_h").replace(-1, 0) / 10,
+            # J/cm² per hour -> mean W/m²
+            radiation_wm2=pl.col("radiation_wm2") * 10_000 / 3600,
+        )
+    )
+
+    df_ml
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Save to disk
+    """)
 
 
 @app.cell
