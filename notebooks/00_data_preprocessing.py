@@ -16,6 +16,7 @@ def _():
     import marimo as mo
 
     import io
+    import math
     import zipfile
     from pathlib import Path
     from datetime import datetime, timezone
@@ -27,7 +28,7 @@ def _():
     import seaborn as sns
     import matplotlib.pyplot as plt
 
-    return Path, cpy, datetime, io, mo, pl, plt, sns, timezone, zipfile
+    return Path, cpy, datetime, io, math, mo, pl, plt, sns, timezone, zipfile
 
 
 @app.cell(hide_code=True)
@@ -71,38 +72,6 @@ def _(mo):
     - **`DD`**: 360 = north, 90 = east, 180 = south, 270 = west, 0 = calm, 990 = variable.
     - **`VV`**: 0 = < 100 m, 1 = 100–200 m, 2 = 200–300 m, …, 49 = 4900–5000 m, 50 = 5–6 km, 56 = 6–7 km, 57 = 7–8 km, …, 79 = 29–30 km, 80 = 30–35 km, 81 = 35–40 km, …, 89 = > 70 km.
     - **`IX`**: 1 = manned, recorded (visual code); 2, 3 = manned, omitted (no significant weather / no data); 4 = automatic, recorded (visual code); 5, 6 = automatic, omitted (no significant weather / no data); 7 = automatic,
-
-
-
-    <hr>
-
-    ```
-    YYYYMMDD  = datum (YYYY=jaar,MM=maand,DD=dag) / date (YYYY=year,MM=month,DD=day)
-    HH        = tijd (HH=uur, UT.12 UT=13 MET, 14 MEZT. Uurvak 05 loopt van 04.00 UT tot 5.00 UT / time (HH uur/hour, UT. 12 UT=13 MET, 14 MEZT. Hourly division 05 runs from 04.00 UT to 5.00 UT
-    DD        = Windrichting (in graden) gemiddeld over de laatste 10 minuten van het afgelopen uur (360=noord, 90=oost, 180=zuid, 270=west, 0=windstil, 990=veranderlijk) / Mean wind direction (in degrees) for the 10-minute period preceding the observation time stamp (360=north, 90=east, 180=south, 270=west, 0=calm, 990=variable)
-    FH        = Windsnelheid (in 0.1 m/s) gemiddeld over het afgelopen uur / Mean wind speed (in 0.1 m/s) for the hour preceding the observation time stamp
-    FF        = Windsnelheid (in 0.1 m/s) gemiddeld over de laatste 10 minuten van het afgelopen uur / Mean wind speed (in 0.1 m/s) for the 10-minute period preceding the observation time stamp
-    FX        = Hoogste windstoot (3 seconde gemiddelde windsnelheid; in 0.1 m/s) gemeten in het afgelopen uur / Maximum wind gust (3 second mean wind speed; in 0.1 m/s) in the preceding hour
-    T         = Temperatuur (in 0.1 graden Celsius) op 1.50 m hoogte tijdens de waarneming / Temperature (in 0.1 degrees Celsius) at 1.50 m at the time of observation
-    T10N      = Minimumtemperatuur (in 0.1 graden Celsius) op 10 cm hoogte in de afgelopen 6 uur / Minimum temperature (in 0.1 degrees Celsius) at 0.1 m inthe preceding 6-hour period
-    TD        = Dauwpuntstemperatuur (in 0.1 graden Celsius) op 1.50 m hoogte tijdens de waarneming / Dew point temperature (in 0.1 degrees Celsius) at 1.50 m at the time of observation
-    SQ        = Duur van de zonneschijn (in 0.1 uren) per uurvak, berekend uit globale straling  (-1 for <0.05 uur) / Sunshine duration (in 0.1 hour) during the hourly division, calculated from global radiation (-1 for <0.05 hour)
-    Q         = Globale straling (in J/cm2) per uurvak / Global radiation (in J/cm2) during the hourly division
-    DR        = Duur van de neerslag (in 0.1 uur) per uurvak / Precipitation duration (in 0.1 hour) during the hourly division
-    RH        = Uursom van de neerslag (in 0.1 mm) (-1 voor <0.05 mm) / Hourly precipitation amount (in 0.1 mm) (-1 for <0.05 mm)
-    P         = Luchtdruk (in 0.1 hPa) herleid naar zeeniveau, tijdens de waarneming / Air pressure (in 0.1 hPa) reduced to mean sea level, at the time of observation
-    VV        = Horizontaal zicht tijdens de waarneming (0=minder dan 100m, 1=100-200m, 2=200-300m,..., 49=4900-5000m, 50=5-6km, 56=6-7km, 57=7-8km, ..., 79=29-30km, 80=30-35km, 81=35-40km,..., 89=meer dan 70km) / Horizontal visibility at the time of observation (0=less than 100m, 1=100-200m, 2=200-300m,..., 49=4900-5000m, 50=5-6km, 56=6-7km, 57=7-8km, ..., 79=29-30km, 80=30-35km, 81=35-40km,..., 89=more than 70km)
-    N         = Bewolking (bedekkingsgraad van de bovenlucht in achtsten), tijdens de waarneming (9=bovenlucht onzichtbaar) / Cloud cover (in octants), at the time of observation (9=sky invisible)
-    U         = Relatieve vochtigheid (in procenten) op 1.50 m hoogte tijdens de waarneming / Relative atmospheric humidity (in percents) at 1.50 m at the time of observation
-    WW        = Weercode (00-99), visueel(WW) of automatisch(WaWa) waargenomen, voor het actuele weer of het weer in het afgelopen uur. Zie https://cdn.knmi.nl/knmi/pdf/bibliotheek/scholierenpdf/weercodes_Nederland.pdf / Present weather code (00-99), description for the hourly division.
-    IX        = Weercode indicator voor de wijze van waarnemen op een bemand of automatisch station (1=bemand gebruikmakend van code uit visuele waarnemingen, 2,3=bemand en weggelaten (geen belangrijk weersverschijnsel, geen gegevens), 4=automatisch en opgenomen (gebruikmakend van code uit visuele waarnemingen), 5,6=automatisch en weggelaten (geen belangrijk weersverschijnsel, geen gegevens), 7=automatisch gebruikmakend van code uit automatische waarnemingen) / Indicator present weather code (1=manned and recorded (using code from visual observations), 2,3=manned and omitted (no significant weather phenomenon to report, not available), 4=automatically recorded (using code from visual observations), 5,6=automatically omitted (no significant weather phenomenon to report, not available), 7=automatically set (using code from automated observations)
-    M         = Mist 0=niet voorgekomen, 1=wel voorgekomen in het voorgaande uur en/of tijdens de waarneming / Fog 0=no occurrence, 1=occurred during the preceding hour and/or at the time of observation
-    R         = Regen 0=niet voorgekomen, 1=wel voorgekomen in het voorgaande uur en/of tijdens de waarneming / Rainfall 0=no occurrence, 1=occurred duringthe preceding hour and/or at the time of observation
-    S         = Sneeuw 0=niet voorgekomen, 1=wel voorgekomen in het voorgaande uur en/of tijdens de waarneming / Snow 0=no occurrence, 1=occurred during the preceding hour and/or at the time of observation
-    O         = Onweer 0=niet voorgekomen, 1=wel voorgekomen in het voorgaande uur en/of tijdens de waarneming / Thunder  0=no occurrence, 1=occurred during the preceding hour and/or at the time of observation
-    Y         = IJsvorming 0=niet voorgekomen, 1=wel voorgekomen in het voorgaande uur en/of tijdens de waarneming / Ice formation 0=no occurrence, 1=occurred during the preceding hour and/or at the time of observation
-
-    ```
     """)
 
 
@@ -117,7 +86,7 @@ def _(mo):
 def _(pl):
     def featch_knmi_station_metadata(
         url="https://www.daggegevens.knmi.nl/klimatologie/uurgegevens",
-        save_path="./data/stations.parquet",
+        save_path="./data/meta/stations_meta.csv",
     ):
         import re
         import urllib.parse
@@ -139,12 +108,8 @@ def _(pl):
         ) as r:
             text = r.read().decode("latin-1")
 
-        pat = re.compile(
-            r"^#\s*(\d+):?\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+(.+?)\s*$"
-        )
-        rows = [
-            m.groups() for line in text.splitlines() if (m := pat.match(line))
-        ]
+        pat = re.compile(r"^#\s*(\d+):?\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+(.+?)\s*$")
+        rows = [m.groups() for line in text.splitlines() if (m := pat.match(line))]
 
         stations_meta = pl.DataFrame(
             rows,
@@ -156,14 +121,14 @@ def _(pl):
             pl.col("name").str.to_titlecase(),
         )
 
-        stations_meta.write_parquet(save_path)
+        stations_meta.write_csv(save_path)
         print(f"Saved station meta data at = {save_path}")
 
     # featch_knmi_station_metadata(
     #     url="https://www.daggegevens.knmi.nl/klimatologie/uurgegevens",
-    #     save_path="./data/stations_meta.parquet",
+    #     save_path="./data/meta/stations_meta.csv",
     # )
-    stations_meta = pl.read_parquet("./data/stations_meta.parquet")
+    stations_meta = pl.read_csv("./data/meta/stations_meta.csv")
     stations_meta
     return (stations_meta,)
 
@@ -199,9 +164,9 @@ def _(Path, io, pl, zipfile):
         return df
 
     # read raw zipfiles and concat together (multiple stations, multiple decades)
-    # zip_paths = sorted(DATA_DIR.glob("uurgeg_*.zip"))
+    # zip_paths = sorted(Path("./data/raw").glob("uurgeg_*.zip"))
     # df = pl.concat([read_knmi_zip(p) for p in zip_paths])
-    # df.write_parquet("./data/knmi_data.parquet")
+    # df.write_parquet("./data/raw/knmi_data.parquet")
     return
 
 
@@ -214,7 +179,7 @@ def _(mo):
 
 @app.cell
 def _(pl):
-    df = pl.read_parquet("./data/knmi_data.parquet")
+    df = pl.read_parquet("./data/raw/knmi_data.parquet")
 
     df = (
         df.with_columns(
@@ -280,7 +245,7 @@ def _(df):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ## Exploration
+    ## Handle missing values
     """)
 
 
@@ -460,7 +425,7 @@ def _(pl, plot_basemap_nl, sns):
     return (plot_stations_on_map_nl,)
 
 
-@app.cell
+@app.cell(expand_output=True)
 def _(plot_stations_on_map_nl, stations_meta):
     plot_stations_on_map_nl(stations_meta, title="All Stations on Map")
 
@@ -660,7 +625,7 @@ def _(mo):
 def _(df, dt_end, dt_start, features_ml, pl, station_ids_ml):
     df_ml = (
         df.filter(pl.col("station_id").is_in(station_ids_ml))
-        .select(["station_id", "datetime"] + [c for c in features_ml])
+        .select("station_id", "datetime", *features_ml)
         .filter(pl.col("datetime").is_between(dt_start, dt_end))
         .sort("station_id", "datetime")
         .with_columns(pl.col(features_ml).forward_fill().over("station_id"))
@@ -681,9 +646,49 @@ def _(df, dt_end, dt_start, features_ml, pl, station_ids_ml):
             # J/cm² per hour -> mean W/m²
             radiation_wm2=pl.col("radiation_wm2") * 10_000 / 3600,
         )
+        .with_columns(pl.col("precip_duration_h").clip(upper_bound=1.0))
+        .with_columns(
+            wind_u_ms=pl.when(pl.col("wind_dir_deg").is_in([0, 990]))
+            .then(0.0)
+            .otherwise(-pl.col("wind_speed_10min_ms") * pl.col("wind_dir_deg").radians().sin()),
+            wind_v_ms=pl.when(pl.col("wind_dir_deg").is_in([0, 990]))
+            .then(0.0)
+            .otherwise(-pl.col("wind_speed_10min_ms") * pl.col("wind_dir_deg").radians().cos()),
+        )
+        .drop(["wind_dir_deg", "wind_speed_10min_ms"])
     )
 
     df_ml
+    return (df_ml,)
+
+
+@app.cell
+def _(df_ml, math, plt, sns):
+    def _():
+        cols = [c for c in df_ml.columns if c not in ["station_id", "datetime"]]
+        log_y_cols = ["precip_mm_h", "precip_duration_h", "sunshine_h", "radiation_wm2"]
+
+        ncols = 4
+        nrows = math.ceil(len(cols) / ncols)
+
+        fig, axes = plt.subplots(nrows, ncols, figsize=(15, 3 * nrows), constrained_layout=True)
+        axes = axes.ravel()
+
+        for ax, c in zip(axes, cols):
+            sns.histplot(df_ml.get_column(c).drop_nulls().to_numpy(), bins=60, ax=ax)
+            ax.set_xlabel("")
+            ax.set_ylabel("")
+            if c in log_y_cols:
+                ax.set_yscale("log")
+            ax.set_title(f"{c} (log count)" if c in log_y_cols else c)
+
+        for ax in axes[len(cols) :]:
+            ax.set_visible(False)
+
+        fig.suptitle("Feature distributions (selected channels and features)")
+        plt.show()
+
+    _()
 
 
 @app.cell(hide_code=True)
@@ -694,8 +699,8 @@ def _(mo):
 
 
 @app.cell
-def _():
-    return
+def _(df_ml):
+    df_ml.write_parquet("./data/processed/knmi_processed_timeseries.parquet")
 
 
 if __name__ == "__main__":
