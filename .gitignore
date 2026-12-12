@@ -9,5 +9,8 @@ wheels/
 # Virtual environments
 .venv
 
+.DS_Store
+
 # Data
 data/
+__marimo__/
