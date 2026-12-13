@@ -15,20 +15,17 @@ def _(mo):
 def _():
     import marimo as mo
 
-    import io
     import math
-    import zipfile
-    from pathlib import Path
     from datetime import datetime, timezone
 
-    import numpy as np
     import polars as pl
 
-    import cartopy as cpy
     import seaborn as sns
     import matplotlib.pyplot as plt
 
-    return Path, cpy, datetime, io, math, mo, pl, plt, sns, timezone, zipfile
+    import graph_weather_pred as gwp
+
+    return datetime, gwp, math, mo, pl, plt, sns, timezone
 
 
 @app.cell(hide_code=True)
@@ -84,46 +81,6 @@ def _(mo):
 
 @app.cell
 def _(pl):
-    def featch_knmi_station_metadata(
-        url="https://www.daggegevens.knmi.nl/klimatologie/uurgegevens",
-        save_path="./data/meta/stations_meta.csv",
-    ):
-        import re
-        import urllib.parse
-        import urllib.request
-
-        data = urllib.parse.urlencode(
-            {
-                "stns": "ALL",
-                "vars": "T",
-                "start": "2024010101",
-                "end": "2024010102",
-            }
-        ).encode()
-
-        with urllib.request.urlopen(
-            url,
-            data=data,
-            timeout=60,
-        ) as r:
-            text = r.read().decode("latin-1")
-
-        pat = re.compile(r"^#\s*(\d+):?\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+(.+?)\s*$")
-        rows = [m.groups() for line in text.splitlines() if (m := pat.match(line))]
-
-        stations_meta = pl.DataFrame(
-            rows,
-            schema=["station_id", "lon", "lat", "alt", "name"],
-            orient="row",
-        ).with_columns(
-            pl.col("station_id").cast(pl.Int32),
-            pl.col("lon", "lat", "alt").cast(pl.Float64),
-            pl.col("name").str.to_titlecase(),
-        )
-
-        stations_meta.write_csv(save_path)
-        print(f"Saved station meta data at = {save_path}")
-
     # featch_knmi_station_metadata(
     #     url="https://www.daggegevens.knmi.nl/klimatologie/uurgegevens",
     #     save_path="./data/meta/stations_meta.csv",
@@ -141,28 +98,7 @@ def _(mo):
 
 
 @app.cell
-def _(Path, io, pl, zipfile):
-    def read_knmi_zip(data_dir: Path) -> pl.DataFrame:
-        with zipfile.ZipFile(data_dir) as zf:
-            txt_name = next(n for n in zf.namelist() if n.endswith(".txt"))
-            text = zf.read(txt_name).decode("latin-1")
-
-        lines = text.splitlines()
-        start = next(
-            i for i, line in enumerate(lines) if line.startswith("# STN")
-        )
-        header = lines[start].lstrip("# ")
-        rows = [line for line in lines[start + 1 :] if line.strip()]
-
-        df = pl.read_csv(
-            io.StringIO("\n".join([header, *rows])), infer_schema_length=0
-        )
-        df = df.rename({c: c.strip() for c in df.columns}).with_columns(
-            pl.all().str.strip_chars().replace("", None).cast(pl.Int32)
-        )
-
-        return df
-
+def _():
     # read raw zipfiles and concat together (multiple stations, multiple decades)
     # zip_paths = sorted(Path("./data/raw").glob("uurgeg_*.zip"))
     # df = pl.concat([read_knmi_zip(p) for p in zip_paths])
@@ -184,10 +120,7 @@ def _(pl):
     df = (
         df.with_columns(
             datetime=(
-                pl.col("YYYYMMDD")
-                .cast(pl.String)
-                .str.strptime(pl.Date, "%Y%m%d")
-                .cast(pl.Datetime)
+                pl.col("YYYYMMDD").cast(pl.String).str.strptime(pl.Date, "%Y%m%d").cast(pl.Datetime)
                 + pl.duration(hours=pl.col("HH"))
             ).dt.replace_time_zone("UTC")
         )
@@ -231,9 +164,7 @@ def _(pl):
         "Y": "ice",
     }
 
-    df = df.rename(
-        {k: v for k, v in rename_col_dict.items() if k in df.columns}
-    )
+    df = df.rename({k: v for k, v in rename_col_dict.items() if k in df.columns})
     return (df,)
 
 
@@ -326,9 +257,7 @@ def _(mo):
 @app.cell
 def _(df, dt_end, dt_start, pl):
     feature_cols = [
-        c
-        for c in df.columns
-        if c not in ("station_id", "YYYYMMDD", "HH", "datetime")
+        c for c in df.columns if c not in ("station_id", "YYYYMMDD", "HH", "datetime")
     ]
 
     feature_nonnull_pct = (
@@ -354,80 +283,9 @@ def _(mo):
     """)
 
 
-@app.cell
-def _(cpy, plt):
-    def plot_basemap_nl(figsize, ax=None):
-
-        nl_extent = [3.2, 7.3, 50.7, 53.7]
-        if ax is None:
-            fig, ax = plt.subplots(
-                figsize=figsize,
-                subplot_kw={"projection": cpy.crs.PlateCarree()},
-                constrained_layout=True,
-            )
-        else:
-            fig = ax.figure
-
-        ax.set_extent(nl_extent)
-        ax.add_feature(cpy.feature.LAND, facecolor="#f2f2f2")
-        ax.add_feature(cpy.feature.COASTLINE.with_scale("10m"), linewidth=0.6)
-        ax.add_feature(
-            cpy.feature.BORDERS.with_scale("10m"), linewidth=0.5, linestyle=":"
-        )
-
-        return fig, ax
-
-    return (plot_basemap_nl,)
-
-
-@app.cell
-def _(pl, plot_basemap_nl, sns):
-    def plot_stations_on_map_nl(
-        df: pl.DataFrame,
-        title: str,
-        hue: str | None = None,
-        palette: dict[str, str] | None = None,
-        figsize: tuple[int, int] = (15, 15),
-    ):
-        required = {"station_id", "lat", "lon"} | ({hue} if hue else set())
-        missing = required - set(df.columns)
-
-        assert not missing, f"df is missing columns: {sorted(missing)}"
-
-        fig, ax = plot_basemap_nl(figsize=figsize, ax=None)
-
-        sns.scatterplot(
-            data=df.to_pandas(),
-            x="lon",
-            y="lat",
-            hue=hue,
-            palette=palette,
-            s=100,
-            ax=ax,
-            zorder=3,
-        )
-
-        for r in df.iter_rows(named=True):
-            ax.annotate(
-                str(r["station_id"]),
-                (r["lon"], r["lat"]),
-                xytext=(6, 6),
-                textcoords="offset points",
-                fontsize=12,
-            )
-
-        if hue is not None:
-            ax.legend(loc="lower right")
-        ax.set_title(title)
-
-        return fig
-
-    return (plot_stations_on_map_nl,)
-
-
 @app.cell(expand_output=True)
-def _(plot_stations_on_map_nl, stations_meta):
-    plot_stations_on_map_nl(stations_meta, title="All Stations on Map")
+def _(gwp, stations_meta):
+    gwp.viz.plot_stations_on_map_nl(stations_meta, title="All Stations on Map")
 
 
 @app.cell(hide_code=True)
@@ -542,9 +400,7 @@ def _(stations_with_missing_hours):
         251,
         330,
     ]
-    station_ids_ml = [
-        s for s in station_ids_ml if s not in stations_with_missing_hours
-    ]
+    station_ids_ml = [s for s in station_ids_ml if s not in stations_with_missing_hours]
     return features_ml, station_ids_ml
 
 
@@ -560,9 +416,7 @@ def _(
 ):
     def _():
         hm = (
-            feature_nonnull_pct.filter(
-                pl.col("station_id").is_in(station_ids_ml)
-            )
+            feature_nonnull_pct.filter(pl.col("station_id").is_in(station_ids_ml))
             .join(
                 stations_meta.select("station_id", "name"),
                 on="station_id",
@@ -607,8 +461,8 @@ def _(
 
 
 @app.cell(expand_output=True)
-def _(pl, plot_stations_on_map_nl, station_ids_ml, stations_meta):
-    plot_stations_on_map_nl(
+def _(gwp, pl, station_ids_ml, stations_meta):
+    gwp.viz.plot_stations_on_map_nl(
         stations_meta.filter(pl.col("station_id").is_in(station_ids_ml)),
         title="Selected Stations Based on Readings Available",
     )
@@ -650,10 +504,14 @@ def _(df, dt_end, dt_start, features_ml, pl, station_ids_ml):
         .with_columns(
             wind_u_ms=pl.when(pl.col("wind_dir_deg").is_in([0, 990]))
             .then(0.0)
-            .otherwise(-pl.col("wind_speed_10min_ms") * pl.col("wind_dir_deg").radians().sin()),
+            .otherwise(
+                -pl.col("wind_speed_10min_ms") * pl.col("wind_dir_deg").radians().sin()
+            ),
             wind_v_ms=pl.when(pl.col("wind_dir_deg").is_in([0, 990]))
             .then(0.0)
-            .otherwise(-pl.col("wind_speed_10min_ms") * pl.col("wind_dir_deg").radians().cos()),
+            .otherwise(
+                -pl.col("wind_speed_10min_ms") * pl.col("wind_dir_deg").radians().cos()
+            ),
         )
         .drop(["wind_dir_deg", "wind_speed_10min_ms"])
     )
@@ -671,7 +529,9 @@ def _(df_ml, math, plt, sns):
         ncols = 4
         nrows = math.ceil(len(cols) / ncols)
 
-        fig, axes = plt.subplots(nrows, ncols, figsize=(15, 3 * nrows), constrained_layout=True)
+        fig, axes = plt.subplots(
+            nrows, ncols, figsize=(15, 3 * nrows), constrained_layout=True
+        )
         axes = axes.ravel()
 
         for ax, c in zip(axes, cols):
