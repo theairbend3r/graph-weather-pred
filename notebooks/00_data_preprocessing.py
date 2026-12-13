@@ -19,7 +19,6 @@ def _():
     from datetime import datetime, timezone
 
     import polars as pl
-
     import seaborn as sns
     import matplotlib.pyplot as plt
 
