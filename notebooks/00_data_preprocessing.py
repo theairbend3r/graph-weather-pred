@@ -1,7 +1,7 @@
 import marimo
 
 __generated_with = "0.26.1"
-app = marimo.App(width="medium")
+app = marimo.App(width="medium", auto_download=["ipynb"])
 
 
 @app.cell(hide_code=True)
@@ -19,6 +19,7 @@ def _():
     from datetime import datetime, timezone
 
     import polars as pl
+
     import seaborn as sns
     import matplotlib.pyplot as plt
 
@@ -33,6 +34,7 @@ def _(mo):
     ## Load data
 
     **Source:** Column descriptions taken from hourly KNMI station data.
+
 
     | Column | Unit | Description |
     |:--|:--|:--|
@@ -84,6 +86,7 @@ def _(pl):
     #     url="https://www.daggegevens.knmi.nl/klimatologie/uurgegevens",
     #     save_path="./data/meta/stations_meta.csv",
     # )
+
     stations_meta = pl.read_csv("./data/meta/stations_meta.csv")
     stations_meta
     return (stations_meta,)
@@ -119,7 +122,10 @@ def _(pl):
     df = (
         df.with_columns(
             datetime=(
-                pl.col("YYYYMMDD").cast(pl.String).str.strptime(pl.Date, "%Y%m%d").cast(pl.Datetime)
+                pl.col("YYYYMMDD")
+                .cast(pl.String)
+                .str.strptime(pl.Date, "%Y%m%d")
+                .cast(pl.Datetime)
                 + pl.duration(hours=pl.col("HH"))
             ).dt.replace_time_zone("UTC")
         )
